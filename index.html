@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="config-warning" class="banner warning hidden">
+    Add your <strong>SUPABASE_URL</strong> and <strong>SUPABASE_PUBLISHABLE_KEY</strong> at the top of <code>app.js</code> to connect your database.
+  </div>
+
+  <!-- AUTHENTICATION VIEW -->
+  <main id="auth-section" class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="brand-badge">₹</div>
+      <h1 id="auth-title">Sign In</h1>
+      <p id="auth-subtitle" class="muted">Track your income and expenses across devices.</p>
+
+      <form id="auth-form" class="stack">
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width">Sign In</button>
+      </form>
+
+      <p id="auth-message" class="status-msg hidden"></p>
+
+      <div class="auth-footer">
+        <span id="auth-switch-text" class="muted">Don't have an account?</span>
+        <button type="button" id="toggle-auth-mode" class="link-btn">Create Account</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-section" class="container hidden">
+    <header class="topbar">
+      <div>
+        <h1>Money Tracker</h1>
+        <p id="user-email-display" class="muted small"></p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="export-csv-btn" class="btn btn-outline">Export CSV</button>
+        <button type="button" id="logout-btn" class="btn btn-ghost">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- SUMMARY CARDS -->
+    <section class="summary-grid">
+      <div class="card summary-card">
+        <span class="label">Total Balance</span>
+        <strong id="total-balance" class="amount">₹0.00</strong>
+      </div>
+      <div class="card summary-card">
+        <span class="label">Total Income</span>
+        <strong id="total-income" class="amount income-text">₹0.00</strong>
+      </div>
+      <div class="card summary-card">
+        <span class="label">Total Expenses</span>
+        <strong id="total-expense" class="amount expense-text">₹0.00</strong>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-grid">
+      <!-- LEFT COLUMN: FORM + BREAKDOWN -->
+      <aside class="stack">
+        <section class="card">
+          <h2 id="form-heading">Add Transaction</h2>
+          <form id="transaction-form" class="stack">
+            <input type="hidden" id="edit-tx-id" value="" />
+
+            <div class="type-toggle">
+              <label class="radio-pill">
+                <input type="radio" name="tx-type" id="tx-type-expense" value="expense" checked />
+                <span>Expense</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="tx-type" id="tx-type-income" value="income" />
+                <span>Income</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="tx-description">Description</label>
+              <input type="text" id="tx-description" placeholder="e.g., Lunch, Metro Card, Stipend" required />
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="tx-amount">Amount (₹)</label>
+                <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="field">
+                <label for="tx-date">Date</label>
+                <input type="date" id="tx-date" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tx-category">Category</label>
+              <select id="tx-category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Bills">Bills</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Salary / Allowance">Salary / Allowance</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="row-actions">
+              <button type="submit" id="tx-submit-btn" class="btn btn-primary full-width">Add Transaction</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-outline hidden">Cancel</button>
+            </div>
+          </form>
+          <p id="form-status" class="status-msg hidden"></p>
+        </section>
+
+        <section class="card">
+          <h2>Expense Breakdown</h2>
+          <div id="category-breakdown" class="breakdown-list">
+            <p class="muted small">No expenses recorded yet.</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT COLUMN: FILTERS + HISTORY -->
+      <section class="card">
+        <div class="history-header">
+          <h2>Transactions</h2>
+          <span id="tx-count" class="badge">0 items</span>
+        </div>
+
+        <div class="filter-grid">
+          <input type="search" id="filter-search" placeholder="Search description..." />
+          <select id="filter-type">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select id="filter-category">
+            <option value="all">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Salary / Allowance">Salary / Allowance</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="month" id="filter-month" title="Filter by month" />
+        </div>
+
+        <div class="filter-footer">
+          <button type="button" id="clear-filters-btn" class="link-btn small">Reset Filters</button>
+        </div>
+
+        <div id="transaction-list" class="tx-list">
+          <p class="muted">Loading transactions...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
